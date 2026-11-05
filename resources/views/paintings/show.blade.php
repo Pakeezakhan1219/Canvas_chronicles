@@ -52,7 +52,7 @@
                         @if (!$painting->is_available || $painting->stock <= 0)
                             <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
                                 <span class="bg-white text-[#292522] px-7 py-3 text-sm uppercase tracking-widest">
-                                    Sold Out
+                                    Not Available
                                 </span>
                             </div>
                         @endif
@@ -180,7 +180,7 @@
                             @if ($painting->is_available && $painting->stock > 0)
                                 <span class="text-[#45513D] font-medium">In Stock</span>
                             @else
-                                <span class="text-red-700 font-medium">Sold Out</span>
+                                <span class="text-red-700 font-medium">Not Available</span>
                             @endif
                         </div>
 
@@ -251,32 +251,51 @@
 
 
                     {{-- LIVE VIEWERS --}}
+                    {{-- LIVE VIEWERS --}}
                     <div x-data="{
                         viewers: 0,
+                        interval: null,
+                    
                         updateViewers() {
-                            fetch('{{ url('/paintings/' . $painting->id . '/live-viewers') }}', {
+                            fetch('{{ route('paintings.live-viewers', $painting) }}', {
                                     method: 'POST',
                                     headers: {
                                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
                                         'Accept': 'application/json'
                                     }
                                 })
-                                .then(response => response.ok ? response.json() : null)
-                                .then(data => {
-                                    if (data && data.count !== undefined) {
-                                        this.viewers = data.count;
+                                .then(response => {
+                                    if (!response.ok) {
+                                        throw new Error('Unable to fetch viewers');
                                     }
+                    
+                                    return response.json();
                                 })
-                                .catch(() => {});
+                                .then(data => {
+                                    this.viewers = data.active_viewers ?? 0;
+                                })
+                                .catch(error => {
+                                    console.error('Live viewer error:', error);
+                                });
                         }
                     }" x-init="updateViewers();
-                    setInterval(() => updateViewers(), 30000)"
-                        class="mt-6 flex items-center gap-2 text-xs text-[#81786D]">
-                        <span class="w-2 h-2 rounded-full bg-green-600 animate-pulse"></span>
-                        <span>
-                            <strong x-text="viewers"></strong>
-                            people viewing this artwork now
+                    interval = setInterval(() => updateViewers(), 30000);"
+                        class="mt-6 flex items-center gap-3 text-xs text-[#81786D]">
+
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span
+                                class="absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-50 animate-ping"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-600"></span>
                         </span>
+
+                        <span>
+                            <strong x-text="viewers" class="text-[#45513D] font-semibold"></strong>
+
+                            <span x-text="viewers === 1 ? 'person is' : 'people are'"></span>
+
+                            viewing this artwork now
+                        </span>
+
                     </div>
 
                     <p class="text-xs text-[#81786D] mt-5 leading-6">

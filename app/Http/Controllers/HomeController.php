@@ -25,7 +25,6 @@ class HomeController extends Controller
 
         $categories = Category::where('is_active', true)
             ->latest()
-            ->take(6)
             ->get();
         $faqs = Faq::where('is_active', true)
             ->orderBy('sort_order')

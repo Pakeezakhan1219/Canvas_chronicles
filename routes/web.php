@@ -47,10 +47,6 @@ Route::post('/paintings/{painting}/live-viewers', [LiveViewerController::class, 
     ->middleware('throttle:30,1')
     ->name('paintings.live-viewers');
 
-Route::post('/newsletter/subscribe', [NewsletterController::class, 'store'])
-    ->middleware('throttle:5,1')
-    ->name('newsletter.subscribe');
-
 
 /*
 |--------------------------------------------------------------------------

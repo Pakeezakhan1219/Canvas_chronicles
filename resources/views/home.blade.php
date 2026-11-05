@@ -203,50 +203,116 @@
     </section>
 
 
-    {{-- COLLECTIONS --}}
-    <section class="bg-[#EEE5D7] py-16 sm:py-20">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8">
-            <div class="text-center mb-10">
+    
+{{-- COLLECTIONS --}}
+<section class="bg-[#EEE5D7] py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        {{-- Heading --}}
+        <div class="flex items-end justify-between gap-4 mb-10">
+            <div>
                 <p class="text-[#80613B] uppercase tracking-[.25em] text-[10px] font-semibold mb-3">
                     Find your inspiration
                 </p>
+
                 <h2 class="serif text-4xl sm:text-5xl">
                     Explore Our <span class="italic text-[#45513D]">Collections</span>
                 </h2>
             </div>
 
-            @if ($categories->count())
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-5">
-                    @foreach ($categories as $category)
-                        <a href="{{ route('paintings.index', ['category' => $category->slug]) }}"
-                            class="group text-center">
+            {{-- Navigation Buttons --}}
+            <div class="flex gap-2 shrink-0">
+                <button
+                    type="button"
+                    onclick="scrollCategories(-1)"
+                    class="w-10 h-10 border border-[#B18A50] text-[#80613B] hover:bg-[#45513D] hover:text-white transition flex items-center justify-center"
+                    aria-label="Previous categories">
+                    ←
+                </button>
 
-                            <div
-                                class="aspect-square bg-[#F8F4EC] overflow-hidden border border-[#D9C9B2] group-hover:border-[#B18A50] transition">
-                                @if ($category->image)
-                                    <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}"
-                                        loading="lazy"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center">
-                                        <span class="serif text-3xl text-[#B18A50]">
-                                            {{ strtoupper(substr($category->name, 0, 1)) }}
-                                        </span>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <h3 class="serif text-lg sm:text-xl mt-3 group-hover:text-[#45513D] transition">
-                                {{ $category->name }}
-                            </h3>
-                        </a>
-                    @endforeach
-                </div>
-            @else
-                <p class="text-center text-sm text-[#81786D]">Our collections will be available soon.</p>
-            @endif
+                <button
+                    type="button"
+                    onclick="scrollCategories(1)"
+                    class="w-10 h-10 bg-[#45513D] text-white hover:bg-[#303B2B] transition flex items-center justify-center"
+                    aria-label="Next categories">
+                    →
+                </button>
+            </div>
         </div>
-    </section>
+
+        @if ($categories->count())
+
+            {{-- Horizontal Categories --}}
+            <div
+                id="categoriesSlider"
+                class="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4"
+                style="scrollbar-width: none;">
+
+                @foreach ($categories as $category)
+
+                    <a href="{{ route('paintings.index', ['category' => $category->slug]) }}"
+                       class="group text-center shrink-0 snap-start w-[42%] sm:w-[28%] md:w-[22%] lg:w-[16%]">
+
+                        <div class="aspect-square bg-[#F8F4EC] overflow-hidden border border-[#D9C9B2] group-hover:border-[#B18A50] transition">
+
+                            @if ($category->image)
+
+                                <img
+                                    src="{{ asset('storage/' . $category->image) }}"
+                                    alt="{{ $category->name }}"
+                                    loading="lazy"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+
+                            @else
+
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <span class="serif text-3xl text-[#B18A50]">
+                                        {{ strtoupper(substr($category->name, 0, 1)) }}
+                                    </span>
+                                </div>
+
+                            @endif
+
+                        </div>
+
+                        <h3 class="serif text-lg sm:text-xl mt-3 group-hover:text-[#45513D] transition">
+                            {{ $category->name }}
+                        </h3>
+
+                    </a>
+
+                @endforeach
+
+            </div>
+
+            <p class="text-center text-[10px] uppercase tracking-[.2em] text-[#80613B] mt-4">
+                ← Explore more collections →
+            </p>
+
+        @else
+
+            <p class="text-center text-sm text-[#81786D]">
+                Our collections will be available soon.
+            </p>
+
+        @endif
+
+    </div>
+</section>
+
+{{-- CATEGORY SLIDER SCRIPT --}}
+<script>
+    function scrollCategories(direction) {
+        const slider = document.getElementById('categoriesSlider');
+
+        if (!slider) return;
+
+        slider.scrollBy({
+            left: direction * slider.clientWidth * 0.8,
+            behavior: 'smooth'
+        });
+    }
+</script>
 
 
     {{-- LATEST CREATIONS + ABOUT --}}

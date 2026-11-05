@@ -11,37 +11,83 @@ use Illuminate\Support\Facades\Auth;
 class PaintingController extends Controller
 {
     public function index(Request $request)
-    {
-        $query = Painting::with('primaryImage', 'category')
-            ->where('status', 'published');
+{
+    // Get active categories for the sidebar
+    $categories = Category::where('is_active', true)
+        ->orderBy('name')
+        ->get();
 
-        if ($request->filled('category')) {
-            $query->whereHas('category', function ($q) use ($request) {
-                $q->where('slug', $request->category);
-            });
-        }
+    // Only show published paintings
+    $query = Painting::with(['primaryImage', 'category'])
+        ->where('status', 'published');
 
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
-
-        if ($request->filled('sort')) {
-            match ($request->sort) {
-                'price_low' => $query->orderBy('price'),
-                'price_high' => $query->orderByDesc('price'),
-                'oldest' => $query->oldest(),
-                default => $query->latest(),
-            };
-        } else {
-            $query->latest();
-        }
-
-        $paintings = $query->paginate(12)->withQueryString();
-
-        $categories = Category::where('is_active', true)->get();
-
-        return view('paintings.index', compact('paintings', 'categories'));
+    // CATEGORY FILTER
+    if ($request->filled('category')) {
+        $query->whereHas('category', function ($q) use ($request) {
+            $q->where('slug', $request->category);
+        });
     }
+
+    // SEARCH FILTER
+    if ($request->filled('search')) {
+        $query->where('title', 'like', '%' . $request->search . '%');
+    }
+
+    // AVAILABILITY FILTER
+    if ($request->availability === 'available') {
+
+        $query->where('is_available', true)
+              ->where('stock', '>', 0);
+
+    } elseif ($request->availability === 'unavailable') {
+
+        $query->where(function ($q) {
+            $q->where('is_available', false)
+              ->orWhere('stock', '<=', 0);
+        });
+
+    }
+
+    // AVAILABLE ARTWORKS FIRST
+    $query->orderByRaw("
+        CASE
+            WHEN is_available = 1 AND stock > 0 THEN 0
+            ELSE 1
+        END ASC
+    ");
+
+    // SORTING
+    switch ($request->sort) {
+
+        case 'price_low':
+            $query->orderByRaw(
+                'COALESCE(discount_price, price) ASC'
+            );
+            break;
+
+        case 'price_high':
+            $query->orderByRaw(
+                'COALESCE(discount_price, price) DESC'
+            );
+            break;
+
+        case 'oldest':
+            $query->oldest();
+            break;
+
+        default:
+            $query->latest();
+            break;
+    }
+
+    // PAGINATION
+    $paintings = $query->paginate(12)->withQueryString();
+
+    return view('paintings.index', compact(
+        'paintings',
+        'categories'
+    ));
+}
 
     public function show(Request $request, Painting $painting)
     {
