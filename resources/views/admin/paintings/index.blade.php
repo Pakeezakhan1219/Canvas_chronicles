@@ -18,21 +18,6 @@
             </a>
         </div>
 
-        {{-- Success Message --}}
-        @if (session('success'))
-            <div class="bg-green-100 text-green-800 px-4 py-3 rounded-lg">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- Validation Errors --}}
-        @if ($errors->any())
-            <div class="bg-red-100 text-red-700 px-4 py-3 rounded-lg">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
 
         {{-- Paintings Table --}}
         <div class="bg-white rounded-xl shadow-sm border border-[#EEE5D7] overflow-hidden">
