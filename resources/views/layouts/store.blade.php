@@ -369,6 +369,11 @@
                     class="py-3 border-b border-[#E7DDCE] text-sm">
                     Contact
                 </a>
+                  <a @click="mobileMenuOpen = false" href="{{ route('about') }}
+                    class="py-3 border-b border-[#E7DDCE] text-sm">
+                   About
+                </a>
+               
 
                 @auth
                     <div class="py-4 border-b border-[#E7DDCE]">
