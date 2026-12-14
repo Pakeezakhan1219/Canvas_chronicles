@@ -9,7 +9,7 @@
     <meta name="description" content="@yield('meta_description', 'Discover original paintings, elegant calligraphy and handcrafted art at Canvas Chronicles.')">
 
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -283,6 +283,16 @@
                                         My Cart
                                     </a>
 
+                                    @if (auth()->user()->role === 'admin')
+                                        
+                                    <a href="{{ route('admin.dashboard') }}"
+                                        class="flex items-center gap-3 px-4 py-3 text-sm text-[#292522] hover:bg-[#EEE5D7] rounded-lg transition">
+                                        <span class="text-lg text-[#80613B]">⚙</span>
+                                        Admin Dashboard
+                                    </a>
+                                    @endif
+
+
                                     <div class="border-t border-[#E7DDCE] my-2"></div>
 
                                     {{-- Logout --}}
@@ -408,6 +418,17 @@
                     <a href="{{ route('cart.index') }}" class="py-3 border-b border-[#E7DDCE] text-sm">
                         My Cart
                     </a>
+
+                   
+                                    @if (auth()->user()->role === 'admin')
+                                        
+                                    <a href="{{ route('admin.dashboard') }}"
+                                        class="flex items-center gap-3 px-4 py-3 text-sm text-[#292522] hover:bg-[#EEE5D7] rounded-lg transition">
+                                        <span class="text-lg text-[#80613B]">⚙</span>
+                                        Admin Dashboard
+                                    </a>
+                                    @endif
+
 
                     <form method="POST" action="{{ route('logout') }}" class="py-3">
                         @csrf

@@ -12,7 +12,7 @@ class PaintingController extends Controller
 {
     public function index(Request $request)
 {
-    // Get active categories for the sidebar
+    // Get active categories for the filter
     $categories = Category::where('is_active', true)
         ->orderBy('name')
         ->get();
@@ -80,8 +80,8 @@ class PaintingController extends Controller
             break;
     }
 
-    // PAGINATION
-    $paintings = $query->paginate(12)->withQueryString();
+    // Load the full filtered collection
+    $paintings = $query->get();
 
     return view('paintings.index', compact(
         'paintings',

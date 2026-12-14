@@ -1,522 +1,702 @@
 @extends('layouts.store')
 
 @section('title', 'Canvas Chronicles | Art That Tells a Story')
+@section('meta_description', 'Explore paintings and calligraphy from Canvas Chronicles. Browse featured artwork, collections, and the latest pieces from the studio.')
+
+@push('styles')
+    <style>
+        .canvas-home {
+            --paper: #faf9f6;
+            --surface: #fffefa;
+            --wall: #eeeae1;
+            --ink: #262722;
+            --muted: #5e5f55;
+            --accent: #615944;
+            --line: #dcd8cf;
+            --display: Georgia, 'Times New Roman', serif;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: system-ui, sans-serif;
+        }
+
+        .canvas-home [hidden] { display: none !important; }
+
+        .canvas-home :focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 3px;
+        }
+
+        .canvas-home__wrap {
+            width: min(calc(100% - clamp(2rem, 8vw, 8rem)), 74rem);
+            margin-inline: auto;
+        }
+
+        .canvas-home__section { padding-block: clamp(3.3rem, 7vw, 6rem); }
+
+        .canvas-home__hero {
+            background: #f4f1ea;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .canvas-home__hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+            align-items: center;
+            gap: clamp(1.5rem, 5vw, 5.25rem);
+            padding-block: clamp(2.2rem, 6vw, 5.5rem);
+        }
+
+        .canvas-home__intro { min-width: 0; }
+
+        .canvas-home__eyebrow,
+        .canvas-home__category {
+            color: var(--accent);
+            font-size: .68rem;
+            font-weight: 650;
+            letter-spacing: .13em;
+            line-height: 1.5;
+            text-transform: uppercase;
+        }
+
+        .canvas-home__title,
+        .canvas-home__heading,
+        .canvas-home__card-title {
+            margin: 0;
+            font-family: var(--display);
+            font-weight: 400;
+        }
+
+        .canvas-home__title {
+            margin-block: .9rem 1rem;
+            font-size: clamp(3.05rem, 6.1vw, 5.6rem);
+            line-height: .99;
+            letter-spacing: -.065em;
+        }
+
+        .canvas-home__title span {
+            display: block;
+            color: var(--accent);
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .canvas-home__intro p:not(.canvas-home__eyebrow) {
+            max-width: 37ch;
+            color: var(--muted);
+            font-size: clamp(.95rem, 1.15vw, 1.05rem);
+            line-height: 1.7;
+        }
+
+        .canvas-home__hero-media {
+            display: grid;
+            place-items: center;
+            margin: 0;
+            padding: clamp(1.6rem, 4vw, 3.5rem);
+            background: linear-gradient(140deg, #e9e4d9, #d7cebd);
+            perspective: 70rem;
+        }
+
+        .canvas-home__frame {
+            position: relative;
+            display: block;
+            width: min(100%, 27rem);
+            aspect-ratio: 1.12;
+            padding: clamp(.38rem, .8vw, .66rem);
+            background: #f4e8d1;
+            border: 1px solid #ad9b7b;
+            transform: rotateY(-8deg) rotateX(3deg) rotateZ(-2deg);
+            box-shadow: 7px 8px 0 #89785e, 16px 23px 28px #4a382d44;
+        }
+
+        .canvas-home__frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 43%;
+            background: #d8c6a7;
+        }
+
+        .canvas-home__actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem 1.3rem;
+            margin-top: 1.5rem;
+        }
+
+        .canvas-home__button,
+        .canvas-home__link {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            width: fit-content;
+            min-height: 2.75rem;
+            color: inherit;
+            font-size: .84rem;
+            font-weight: 650;
+        }
+
+        .canvas-home__button {
+            min-height: 3rem;
+            padding: .68rem 1.1rem;
+            background: var(--ink);
+            color: var(--surface);
+            text-decoration: none;
+        }
+
+        .canvas-home__button:hover { background: #46483d; }
+
+        .canvas-home__link {
+            text-decoration: underline;
+            text-underline-offset: .28em;
+        }
+
+        .canvas-home__link:hover { text-decoration-thickness: 2px; }
+
+        .canvas-home__section-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: .45rem 1rem;
+            margin-bottom: 1.3rem;
+            padding-bottom: .55rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .canvas-home__heading {
+            font-size: clamp(2.25rem, 4.4vw, 3.85rem);
+            line-height: 1.03;
+            letter-spacing: -.048em;
+        }
+
+        .canvas-home__art-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(.85rem, 2.2vw, 1.6rem);
+            row-gap: 1.65rem;
+        }
+
+        .canvas-home__art-link,
+        .canvas-home__collection {
+            display: block;
+            height: 100%;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .canvas-home__media {
+            position: relative;
+            display: grid;
+            place-items: center;
+            aspect-ratio: 1;
+            overflow: hidden;
+            background: var(--wall);
+            border: 1px solid var(--line);
+        }
+
+        .canvas-home__art-link .canvas-home__media {
+            aspect-ratio: 4 / 4.3;
+            box-shadow: 0 2px 0 #2627220a;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .canvas-home__media img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .canvas-home__art-link:hover .canvas-home__media {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 0 #2627220d, 0 9px 14px #26272212;
+            }
+        }
+
+        .canvas-home__fallback {
+            padding: .55rem;
+            color: var(--muted);
+            text-align: center;
+            font-size: .75rem;
+        }
+
+        .canvas-home__badge {
+            position: absolute;
+            top: .5rem;
+            left: .5rem;
+            padding: .3rem .45rem;
+            background: var(--surface);
+            color: var(--ink);
+            font-size: .65rem;
+            font-weight: 650;
+        }
+
+        .canvas-home__card-info {
+            display: grid;
+            align-content: start;
+            gap: .3rem;
+            padding-top: .8rem;
+            overflow-wrap: anywhere;
+        }
+
+        .canvas-home__card-title {
+            font-size: clamp(1rem, 1.85vw, 1.55rem);
+            line-height: 1.16;
+            letter-spacing: -.025em;
+        }
+
+        .canvas-home__art-link:hover .canvas-home__card-title,
+        .canvas-home__collection:hover .canvas-home__card-title {
+            text-decoration: underline;
+            text-underline-offset: .2em;
+        }
+
+        .canvas-home__price {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .2rem .6rem;
+            font-size: .82rem;
+            font-weight: 650;
+        }
+
+        .canvas-home__price s { color: var(--muted); font-weight: 400; }
+
+        .canvas-home__collections {
+            background: #f3f0e9;
+            border-block: 1px solid var(--line);
+        }
+
+        .canvas-home__controls { display: flex; gap: .5rem; }
+
+        .canvas-home__control {
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .canvas-home__control:enabled:hover { border-color: var(--ink); }
+        .canvas-home__control:disabled { opacity: .4; cursor: default; }
+
+        .canvas-home__track {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: calc((100% - 4rem) / 5);
+            gap: 1rem;
+            overflow-x: auto;
+            overscroll-behavior-inline: contain;
+            scroll-padding-inline: .4rem;
+            scroll-snap-type: x mandatory;
+            scrollbar-color: #8e8474 transparent;
+            scrollbar-width: thin;
+            margin: 0;
+            padding: .4rem .4rem .75rem;
+            list-style: none;
+        }
+
+        .canvas-home__track li { min-width: 0; scroll-snap-align: start; }
+
+        .canvas-home__collection-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: .4rem;
+            padding-top: .55rem;
+            overflow-wrap: anywhere;
+        }
+
+        .canvas-home__initial {
+            color: var(--accent);
+            font-family: var(--display);
+            font-size: 2.6rem;
+        }
+
+        .canvas-home__story {
+            display: grid;
+            grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+            border-block: 1px solid var(--line);
+            scroll-margin-top: 7rem;
+        }
+
+        .canvas-home__story-media {
+            display: grid;
+            place-items: center;
+            padding: 1.6rem;
+            background: var(--wall);
+        }
+
+        .canvas-home__story-media img {
+            width: min(100%, 9rem);
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .canvas-home__story-copy {
+            display: grid;
+            align-content: center;
+            gap: .85rem;
+            padding: clamp(1.4rem, 4vw, 3.3rem);
+        }
+
+        .canvas-home__story-copy p { max-width: 48ch; color: var(--muted); line-height: 1.65; }
+        .canvas-home__faq { scroll-margin-top: 6rem; }
+
+        .canvas-home__faq-grid {
+            display: grid;
+            grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr);
+            gap: clamp(1.25rem, 5vw, 4rem);
+        }
+
+        .canvas-home__faq-item { border-bottom: 1px solid var(--line); }
+        .canvas-home__faq-item:first-child { border-top: 1px solid var(--line); }
+
+        .canvas-home__faq-item summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: .85rem;
+            min-height: 3.5rem;
+            padding: .75rem .25rem;
+            list-style: none;
+            cursor: pointer;
+            font-size: .94rem;
+            font-weight: 650;
+        }
+
+        .canvas-home__faq-item summary::-webkit-details-marker { display: none; }
+        .canvas-home__faq-item summary:hover { color: var(--accent); }
+        .canvas-home__faq-icon { flex: none; font-size: 1.2rem; }
+        .canvas-home__faq-item[open] .canvas-home__faq-icon { transform: rotate(45deg); }
+
+        .canvas-home__faq-answer {
+            max-width: 65ch;
+            padding: 0 .25rem .9rem;
+            color: var(--muted);
+            line-height: 1.7;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .canvas-home__empty {
+            padding: 1rem 0;
+            color: var(--muted);
+        }
+
+        .canvas-home__social {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .3rem 1rem;
+            padding-block: .9rem;
+            border-block: 1px solid var(--line);
+        }
+
+        .canvas-home__social .canvas-home__heading { font-size: clamp(1.65rem, 3vw, 2.55rem); }
+
+        @media (max-width: 940px) {
+            .canvas-home__track { grid-auto-columns: calc((100% - 3rem) / 4); }
+        }
+
+        @media (max-width: 700px) {
+            .canvas-home__hero-grid,
+            .canvas-home__faq-grid { grid-template-columns: minmax(0, 1fr); }
+
+            .canvas-home__hero-grid { gap: 1.4rem; }
+            .canvas-home__hero-media { padding: 1.4rem 1.7rem; }
+
+            .canvas-home__frame {
+                transform: rotateZ(-1.5deg);
+                box-shadow: 4px 5px 0 #89785e, 8px 10px 14px #4a382d33;
+            }
+
+            .canvas-home__art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .canvas-home__track { grid-auto-columns: 43%; }
+            .canvas-home__story { grid-template-columns: minmax(0, 1fr); }
+            .canvas-home__story-media img { width: 6.5rem; }
+        }
+    </style>
+@endpush
 
 @section('content')
-
-    {{-- HERO --}}
-    <section class="bg-[#EEE5D7] overflow-hidden">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16">
-            <div class="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-
-                <div class="text-center lg:text-left">
-                    <p class="text-[#80613B] uppercase tracking-[.3em] text-[10px] font-semibold mb-5">
-                        Art • Faith • Creativity
-                    </p>
-
-                    <h1 class="serif text-5xl sm:text-6xl lg:text-7xl xl:text-8xl leading-[.95] text-[#292522]">
-                        Art that
-                        <span class="block italic text-[#45513D]">speaks to</span>
-                        your soul.
+    <div class="canvas-home">
+        <section class="canvas-home__hero" aria-labelledby="canvas-home-title">
+            <div class="canvas-home__wrap canvas-home__hero-grid">
+                <div class="canvas-home__intro">
+                    <p class="canvas-home__eyebrow">Paintings &amp; calligraphy</p>
+                    <h1 id="canvas-home-title" class="canvas-home__title">
+                        Art for spaces <span>with soul.</span>
                     </h1>
-
-                    <p class="mt-6 text-sm sm:text-base text-[#81786D] leading-7 max-w-md mx-auto lg:mx-0">
-                        Discover beautiful paintings, meaningful calligraphy and
-                        artistic creations made to bring elegance and inspiration
-                        into your space.
-                    </p>
-
-                    <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mt-8">
-                        <a href="{{ route('paintings.index') }}"
-                            class="gold-button px-8 py-4 text-xs uppercase tracking-[.16em]">
-                            Explore Our Art →
+                    <p>Discover paintings and calligraphy for the spaces you call home.</p>
+                    <div class="canvas-home__actions">
+                        <a href="{{ route('paintings.index') }}" class="canvas-home__button">
+                            Explore artwork <span aria-hidden="true">↗</span>
                         </a>
-
-                        <a href="#about" class="outline-button px-8 py-4 text-xs uppercase tracking-[.16em]">
-                            Our Story
-                        </a>
-                    </div>
-
-                    <div class="mt-10 flex items-center justify-center lg:justify-start gap-4">
-                        <div class="w-12 h-px bg-[#B18A50]"></div>
-                        <p class="script text-3xl text-[#80613B]">Made with love</p>
-                        <div class="w-12 h-px bg-[#B18A50]"></div>
+                        <a href="#about" class="canvas-home__link">Our story</a>
                     </div>
                 </div>
 
-                {{-- HERO IMAGE --}}
-                <div class="relative max-w-xl mx-auto w-full">
-                    <div class="absolute -top-5 -right-5 w-40 h-40 rounded-full bg-[#B18A50]/20 blur-3xl"></div>
-
-                    <div class="relative bg-[#F8F4EC] p-3 sm:p-5 shadow-2xl rotate-1">
-                        <div class="border border-[#B18A50]/60 p-2 sm:p-3">
-                            <div class="aspect-[5/4] overflow-hidden">
-                                <img src="{{ asset('images/hero-artwork.png') }}"
-                                    alt="Landscape artwork in an elegant artistic interior"
-                                    class="w-full h-full object-cover">
-                            </div>
-
-                            <div class="text-center py-4">
-                                <p class="script text-3xl sm:text-4xl text-[#45513D]">
-                                    Canvas Chronicles
-                                </p>
-                                <p class="uppercase tracking-[.3em] text-[9px] text-[#80613B] mt-2">
-                                    Art with a story
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="absolute -bottom-5 -left-3 sm:-left-6 bg-[#45513D] text-white px-5 py-4 shadow-lg">
-                        <p class="script text-2xl sm:text-3xl">A little art,</p>
-                        <p class="text-[9px] uppercase tracking-[.2em] text-white/75">
-                            A lot of meaning
-                        </p>
-                    </div>
-                </div>
-
+                <figure class="canvas-home__hero-media">
+                    <picture class="canvas-home__frame">
+                        @if (is_file(public_path('images/canvas-hero-640.webp')) && is_file(public_path('images/canvas-hero-1120.webp')))
+                            <source type="image/webp"
+                                srcset="{{ asset('images/canvas-hero-640.webp') }} 640w,
+                                    {{ asset('images/canvas-hero-1120.webp') }} 1117w"
+                                sizes="(max-width: 700px) calc(100vw - 6rem), 27rem">
+                        @endif
+                        <img src="{{ asset('images/hero-artwork.png') }}" width="1117" height="1280"
+                            alt="Framed mountain landscape in warm earth tones, displayed on a softly lit wall"
+                            fetchpriority="high">
+                    </picture>
+                </figure>
             </div>
-        </div>
-        <div class="h-1 bg-gradient-to-r from-transparent via-[#B18A50] to-transparent"></div>
-    </section>
-
-
-    {{-- BRAND PROMISE --}}
-    <section class="bg-[#45513D] text-white">
-        <div class="max-w-7xl mx-auto px-5 py-7 grid sm:grid-cols-3 gap-6 text-center">
-            <div>
-                <p class="serif text-2xl text-[#E6C995]">Unique Creations</p>
-                <p class="text-[10px] uppercase tracking-[.16em] text-white/65 mt-1">
-                    Art with its own identity
-                </p>
-            </div>
-
-            <div class="sm:border-x border-white/25">
-                <p class="serif text-2xl text-[#E6C995]">Made with Care</p>
-                <p class="text-[10px] uppercase tracking-[.16em] text-white/65 mt-1">
-                    Details that matter
-                </p>
-            </div>
-
-            <div>
-                <p class="serif text-2xl text-[#E6C995]">Meaningful Beauty</p>
-                <p class="text-[10px] uppercase tracking-[.16em] text-white/65 mt-1">
-                    Bring inspiration home
-                </p>
-            </div>
-        </div>
-    </section>
-
-
-    {{-- FEATURED ARTWORK --}}
-    <section class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
-        <div class="text-center mb-10">
-            <p class="text-[#80613B] uppercase tracking-[.25em] text-[10px] font-semibold mb-3">
-                Handpicked for you
-            </p>
-            <h2 class="serif text-4xl sm:text-5xl">
-                Featured <span class="italic text-[#45513D]">Artwork</span>
-            </h2>
-            <p class="text-sm text-[#81786D] mt-3 max-w-lg mx-auto leading-6">
-                Explore some of our special creations, selected to inspire
-                and add character to your surroundings.
-            </p>
-        </div>
-
-        @if ($featuredPaintings->count())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                @foreach ($featuredPaintings as $painting)
-                    <article class="group bg-white/50 border border-[#E7DDCE]">
-                        <a href="{{ route('paintings.show', $painting) }}"
-                            class="block relative aspect-[4/5] bg-[#EEE5D7] overflow-hidden">
-
-                            @if ($painting->primaryImage)
-                                <img src="{{ asset('storage/' . $painting->primaryImage->image_path) }}"
-                                    alt="{{ $painting->primaryImage->alt_text ?: $painting->title }}" loading="lazy"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center">
-                                    <span class="serif text-xl text-[#80613B]">Canvas Chronicles</span>
-                                </div>
-                            @endif
-
-                            <span
-                                class="absolute top-2 left-2 bg-[#F8F4EC] text-[#45513D] px-2.5 py-1.5 text-[8px] uppercase tracking-wider">
-                                Featured
-                            </span>
-
-                            @if ($painting->discount_price)
-                                <span
-                                    class="absolute top-2 right-2 bg-[#45513D] text-white px-2 py-1.5 text-[8px] uppercase">
-                                    Special Price
-                                </span>
-                            @endif
-                        </a>
-
-                        <div class="p-3 sm:p-4">
-                            <p class="text-[9px] uppercase tracking-[.15em] text-[#A18A6A] mb-1">
-                                {{ $painting->category->name ?? 'Artwork' }}
-                            </p>
-
-                            <a href="{{ route('paintings.show', $painting) }}">
-                                <h3 class="serif text-lg sm:text-xl line-clamp-1 group-hover:text-[#45513D] transition">
-                                    {{ $painting->title }}
-                                </h3>
-                            </a>
-
-                            <div class="flex flex-wrap gap-2 mt-2 text-xs">
-                                @if ($painting->discount_price)
-                                    <span class="font-semibold">
-                                        Rs. {{ number_format($painting->discount_price) }}
-                                    </span>
-                                    <span class="text-[#A49A8E] line-through">
-                                        Rs. {{ number_format($painting->price) }}
-                                    </span>
-                                @else
-                                    <span class="font-semibold">
-                                        Rs. {{ number_format($painting->price) }}
-                                    </span>
-                                @endif
-                            </div>
-
-                            <a href="{{ route('paintings.show', $painting) }}"
-                                class="block text-center mt-4 border border-[#B18A50] text-[#80613B] py-2.5 text-[9px] uppercase tracking-[.15em] hover:bg-[#45513D] hover:text-white hover:border-[#45513D] transition">
-                                View Artwork
-                            </a>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        @else
-            <div class="text-center py-12 bg-[#EEE5D7]/50 border border-[#E7DDCE]">
-                <p class="serif text-2xl text-[#80613B]">Beautiful things are on their way.</p>
-                <p class="text-sm text-[#81786D] mt-2">Our featured artwork will appear here soon.</p>
-            </div>
-        @endif
-
-        <div class="text-center mt-9">
-            <a href="{{ route('paintings.index') }}"
-                class="gold-button inline-block px-9 py-4 text-xs uppercase tracking-[.16em]">
-                View All Artwork →
-            </a>
-        </div>
-    </section>
-
-
-    
-{{-- COLLECTIONS --}}
-<section class="bg-[#EEE5D7] py-16 sm:py-20">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8">
-
-        {{-- Heading --}}
-        <div class="flex items-end justify-between gap-4 mb-10">
-            <div>
-                <p class="text-[#80613B] uppercase tracking-[.25em] text-[10px] font-semibold mb-3">
-                    Find your inspiration
-                </p>
-
-                <h2 class="serif text-4xl sm:text-5xl">
-                    Explore Our <span class="italic text-[#45513D]">Collections</span>
-                </h2>
-            </div>
-
-            {{-- Navigation Buttons --}}
-            <div class="flex gap-2 shrink-0">
-                <button
-                    type="button"
-                    onclick="scrollCategories(-1)"
-                    class="w-10 h-10 border border-[#B18A50] text-[#80613B] hover:bg-[#45513D] hover:text-white transition flex items-center justify-center"
-                    aria-label="Previous categories">
-                    ←
-                </button>
-
-                <button
-                    type="button"
-                    onclick="scrollCategories(1)"
-                    class="w-10 h-10 bg-[#45513D] text-white hover:bg-[#303B2B] transition flex items-center justify-center"
-                    aria-label="Next categories">
-                    →
-                </button>
-            </div>
-        </div>
-
-        @if ($categories->count())
-
-            {{-- Horizontal Categories --}}
-            <div
-                id="categoriesSlider"
-                class="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4"
-                style="scrollbar-width: none;">
-
-                @foreach ($categories as $category)
-
-                    <a href="{{ route('paintings.index', ['category' => $category->slug]) }}"
-                       class="group text-center shrink-0 snap-start w-[42%] sm:w-[28%] md:w-[22%] lg:w-[16%]">
-
-                        <div class="aspect-square bg-[#F8F4EC] overflow-hidden border border-[#D9C9B2] group-hover:border-[#B18A50] transition">
-
-                            @if ($category->image)
-
-                                <img
-                                    src="{{ asset('storage/' . $category->image) }}"
-                                    alt="{{ $category->name }}"
-                                    loading="lazy"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-
-                            @else
-
-                                <div class="w-full h-full flex items-center justify-center">
-                                    <span class="serif text-3xl text-[#B18A50]">
-                                        {{ strtoupper(substr($category->name, 0, 1)) }}
-                                    </span>
-                                </div>
-
-                            @endif
-
-                        </div>
-
-                        <h3 class="serif text-lg sm:text-xl mt-3 group-hover:text-[#45513D] transition">
-                            {{ $category->name }}
-                        </h3>
-
-                    </a>
-
-                @endforeach
-
-            </div>
-
-            <p class="text-center text-[10px] uppercase tracking-[.2em] text-[#80613B] mt-4">
-                ← Explore more collections →
-            </p>
-
-        @else
-
-            <p class="text-center text-sm text-[#81786D]">
-                Our collections will be available soon.
-            </p>
-
-        @endif
-
-    </div>
-</section>
-
-{{-- CATEGORY SLIDER SCRIPT --}}
-<script>
-    function scrollCategories(direction) {
-        const slider = document.getElementById('categoriesSlider');
-
-        if (!slider) return;
-
-        slider.scrollBy({
-            left: direction * slider.clientWidth * 0.8,
-            behavior: 'smooth'
-        });
-    }
-</script>
-
-
-    {{-- LATEST CREATIONS + ABOUT --}}
-    <section class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
-        <div class="grid lg:grid-cols-2 gap-8 lg:gap-10 items-stretch">
-
-            {{-- Latest paintings --}}
-            <div>
-                <div class="flex items-end justify-between gap-3 mb-7">
-                    <div>
-                        <p class="text-[#80613B] uppercase tracking-[.25em] text-[10px] font-semibold mb-2">
-                            Fresh from our studio
-                        </p>
-                        <h2 class="serif text-4xl sm:text-5xl">
-                            Latest <span class="italic text-[#45513D]">Creations</span>
-                        </h2>
-                    </div>
-
-                    <a href="{{ route('paintings.index') }}"
-                        class="text-[9px] uppercase tracking-wider text-[#80613B] border-b border-[#B18A50] pb-1 whitespace-nowrap">
-                        View all →
-                    </a>
-                </div>
-
-                @if ($latestPaintings->count())
-                    <div class="grid grid-cols-2 gap-4">
-                        @foreach ($latestPaintings->take(4) as $painting)
-                            <a href="{{ route('paintings.show', $painting) }}" class="group">
-                                <div class="aspect-[4/5] overflow-hidden bg-[#EEE5D7]">
-                                    @if ($painting->primaryImage)
-                                        <img src="{{ asset('storage/' . $painting->primaryImage->image_path) }}"
-                                            alt="{{ $painting->primaryImage->alt_text ?: $painting->title }}"
-                                            loading="lazy"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                                    @else
-                                        <div class="w-full h-full flex items-center justify-center">
-                                            <span class="serif text-lg text-[#80613B]">Artwork</span>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <p class="text-[9px] uppercase tracking-wider text-[#A18A6A] mt-2">
-                                    {{ $painting->category->name ?? 'Artwork' }}
-                                </p>
-                                <h3 class="serif text-lg line-clamp-1 group-hover:text-[#45513D]">
-                                    {{ $painting->title }}
-                                </h3>
-                                <p class="text-xs font-semibold mt-1">
-                                    Rs. {{ number_format($painting->discount_price ?? $painting->price) }}
-                                </p>
-                            </a>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="text-sm text-[#81786D] py-8">New creations coming soon.</p>
-                @endif
-            </div>
-
-            {{-- About artist --}}
-            <div id="about" class="bg-[#45513D] text-[#F8F4EC] flex flex-col sm:flex-row overflow-hidden">
-                <div class="sm:w-2/5 min-h-[250px] relative">
-                    <img src="{{ asset('images/logo.png') }}" alt="Canvas Chronicles logo"
-                        class="absolute inset-0 w-full h-full object-contain p-10 sm:p-12">
-                </div>
-
-                <div class="sm:w-3/5 p-7 sm:p-9 flex flex-col justify-center">
-                    <p class="text-[#D5B77E] uppercase tracking-[.25em] text-[10px] mb-4">
-                        A little about us
-                    </p>
-
-                    <h2 class="serif text-3xl sm:text-4xl leading-tight">
-                        More than art.
-                        <span class="block italic text-[#E6C995]">
-                            A story on every canvas.
-                        </span>
-                    </h2>
-
-                    <p class="text-white/75 text-xs sm:text-sm leading-7 mt-5">
-                        At Canvas Chronicles, we believe that art is more than
-                        decoration. It is an expression of creativity, emotion,
-                        inspiration and meaning.
-                    </p>
-
-                    <p class="text-white/75 text-xs sm:text-sm leading-7 mt-3">
-                        Our collection brings together artistic creations and
-                        meaningful designs that make your personal space feel
-                        more beautiful and special.
-                    </p>
-
-                    <a href="{{ route('paintings.index') }}"
-                        class="inline-block self-start mt-6 border border-[#D5B77E] text-[#E6C995] px-6 py-3 text-[9px] uppercase tracking-[.15em] hover:bg-[#F8F4EC] hover:text-[#45513D] transition">
-                        Discover Our Collection
-                    </a>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-
-    {{-- INSTAGRAM --}}
-    <section class="bg-[#EEE5D7] py-14 sm:py-16">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8">
-            <div class="flex justify-center items-center"></div>
-
-                {{-- Instagram --}}
-                <div class="text-center ">
-                    <p class="script text-3xl text-[#80613B]">
-                        Follow our creative journey
-                    </p>
-
-                    <h2 class="serif text-3xl sm:text-4xl mt-2">
-                        Find Us on <span class="italic text-[#45513D]">Instagram</span>
-                    </h2>
-
-                    <p class="text-sm text-[#81786D] mt-3 leading-7 max-w-md mx-auto ">
-                        Explore our latest creations, behind-the-scenes moments
-                        and artistic inspiration.
-                    </p>
-
-                    <a href="https://www.instagram.com/canvas_chronicles_k41/" target="_blank" rel="noopener noreferrer"
-                        class="inline-block mt-6 bg-[#45513D] text-white px-7 py-3.5 text-[10px] uppercase tracking-[.15em] hover:bg-[#303B2B] transition">
-                        @canvas_chronicles_k41 ↗
-                    </a>
-                </div>
-
-            </div>
-        </div>
-    </section>
-  
-{{-- CUSTOMER FAQ SECTION --}}
-<section id="faq" class="bg-[#F8F4EC] py-20 sm:py-24">
-    <div class="max-w-4xl mx-auto px-5 sm:px-8">
-
-        {{-- HEADING --}}
-        <div class="text-center mb-12">
-            <p class="text-[#B18A50] uppercase tracking-[0.3em] text-xs mb-4">
-                Here to Help
-            </p>
-
-            <h2 class="font-['Cormorant_Garamond'] text-4xl sm:text-5xl md:text-6xl text-[#292522]">
-                Frequently Asked Questions
-            </h2>
-
-            <p class="text-sm sm:text-base text-[#81786D] mt-4 max-w-xl mx-auto leading-7">
-                Everything you need to know about our paintings,
-                ordering process and delivery.
-            </p>
-
-            <div class="flex justify-center items-center gap-3 mt-6 text-[#B18A50]">
-                <span class="w-10 h-px bg-[#B18A50]"></span>
-                <span>✦</span>
-                <span class="w-10 h-px bg-[#B18A50]"></span>
-            </div>
-        </div>
-
-        {{-- FAQ ACCORDION --}}
-        @if($faqs->isNotEmpty())
-
-            <div class="space-y-4">
-                @foreach($faqs as $faq)
-                    <details class="group bg-white border border-[#E9DFC9] rounded-xl overflow-hidden">
-
-                        <summary class="flex items-center justify-between gap-5 cursor-pointer list-none px-5 sm:px-7 py-5">
-
-                            <span class="font-['Cormorant_Garamond'] text-xl sm:text-2xl text-[#292522]">
-                                {{ $faq->question }}
-                            </span>
-
-                            <span class="flex-shrink-0 w-8 h-8 rounded-full border border-[#B18A50] text-[#80613B] flex items-center justify-center text-xl transition-transform duration-300 group-open:rotate-45">
-                                +
-                            </span>
-
-                        </summary>
-
-                        <div class="px-5 sm:px-7 pb-6">
-                            <div class="border-t border-[#E9DFC9] pt-4">
-                                <p class="text-sm sm:text-base text-[#81786D] leading-7 whitespace-pre-line">
-                                    {{ $faq->answer }}
-                                </p>
-                            </div>
-                        </div>
-
-                    </details>
-                @endforeach
-            </div>
-
-        @else
-
-            <div class="text-center bg-white border border-[#E9DFC9] rounded-xl p-8">
-                <p class="text-[#81786D] text-sm">
-                    Have a question? Our team is happy to help.
-                </p>
-                <a href="{{ route('chat.index') }}"
-                   class="inline-block mt-4 text-[#80613B] border-b border-[#B18A50] pb-1 text-xs uppercase tracking-widest">
-                    Chat with Us →
+        </section>
+
+        <section class="canvas-home__section canvas-home__wrap" aria-labelledby="canvas-featured-title">
+            <div class="canvas-home__section-head">
+                <h2 id="canvas-featured-title" class="canvas-home__heading">Featured artwork</h2>
+                <a href="{{ route('paintings.index') }}" class="canvas-home__link">
+                    View all artwork <span aria-hidden="true">↗</span>
                 </a>
             </div>
 
-        @endif
+            @if ($featuredPaintings->isNotEmpty())
+                <div class="canvas-home__art-grid">
+                    @foreach ($featuredPaintings as $painting)
+                        <article aria-labelledby="canvas-featured-{{ $loop->index }}">
+                            <a href="{{ route('paintings.show', $painting) }}" class="canvas-home__art-link"
+                                aria-labelledby="canvas-featured-{{ $loop->index }}">
+                                <div class="canvas-home__media">
+                                    @if ($painting->primaryImage)
+                                        <img src="{{ asset('storage/' . $painting->primaryImage->image_path) }}"
+                                            alt="{{ $painting->primaryImage->alt_text ?: $painting->title }}"
+                                            loading="lazy" decoding="async">
+                                @else
+                                    <span class="canvas-home__fallback">Image unavailable</span>
+                                @endif
+                                @if ($painting->discount_price)
+                                    <span class="canvas-home__badge">Special price</span>
+                                @endif
+                            </div>
 
+                            <div class="canvas-home__card-info">
+                                <p class="canvas-home__category">{{ $painting->category->name ?? 'Artwork' }}</p>
+                                <h3 id="canvas-featured-{{ $loop->index }}" class="canvas-home__card-title">
+                                    {{ $painting->title }}
+                                </h3>
+                                <p class="canvas-home__price">
+                                    @if ($painting->discount_price)
+                                        <span>Rs. {{ number_format($painting->discount_price) }}</span>
+                                        <s aria-label="Original price Rs. {{ number_format($painting->price) }}">
+                                            Rs. {{ number_format($painting->price) }}
+                                        </s>
+                                    @else
+                                        <span>Rs. {{ number_format($painting->price) }}</span>
+                                    @endif
+                                </p>
+                            </div>
+                        </a>
+                    </article>
+                @endforeach
+            </div>
 
+            @else
+                <p class="canvas-home__empty">Featured artwork will appear here soon.</p>
+            @endif
+        </section>
+
+        <section class="canvas-home__section canvas-home__collections" aria-labelledby="canvas-collections-title">
+            <div class="canvas-home__wrap">
+                <div class="canvas-home__section-head">
+                    <h2 id="canvas-collections-title" class="canvas-home__heading">Explore collections</h2>
+                    @if ($categories->isNotEmpty())
+                        <div id="canvas-collection-controls" class="canvas-home__controls" hidden>
+                            <button type="button" class="canvas-home__control" data-direction="-1"
+                                aria-controls="canvas-collections-track" aria-label="Previous collections">
+                                <span aria-hidden="true">←</span>
+                            </button>
+                            <button type="button" class="canvas-home__control" data-direction="1"
+                                aria-controls="canvas-collections-track" aria-label="Next collections">
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    @endif
+                </div>
+
+                @if ($categories->isNotEmpty())
+                    <ul id="canvas-collections-track" class="canvas-home__track">
+                        @foreach ($categories as $category)
+                            <li>
+                                <a href="{{ route('paintings.index', ['category' => $category->slug]) }}"
+                                    class="canvas-home__collection">
+                                    <div class="canvas-home__media">
+                                        @if ($category->image)
+                                            <img src="{{ asset('storage/' . $category->image) }}" alt=""
+                                                loading="lazy" decoding="async">
+                                        @else
+                                            <span class="canvas-home__initial" aria-hidden="true">
+                                                {{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="canvas-home__collection-caption">
+                                        <h3 class="canvas-home__card-title">{{ $category->name }}</h3>
+                                        <span aria-hidden="true">↗</span>
+                                    </div>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="canvas-home__empty">Collections will be available soon.</p>
+                @endif
+            </div>
+        </section>
+
+        <section class="canvas-home__section canvas-home__wrap" aria-labelledby="canvas-latest-title">
+            <div class="canvas-home__section-head">
+                <h2 id="canvas-latest-title" class="canvas-home__heading">Latest from the studio</h2>
+                <a href="{{ route('paintings.index') }}" class="canvas-home__link">
+                    Browse the gallery <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+
+            @if ($latestPaintings->isNotEmpty())
+                <div class="canvas-home__art-grid">
+                    @foreach ($latestPaintings->take(4) as $painting)
+                        <article>
+                            <a href="{{ route('paintings.show', $painting) }}" class="canvas-home__art-link"
+                                aria-labelledby="canvas-latest-{{ $loop->index }}">
+                                <div class="canvas-home__media">
+                                    @if ($painting->primaryImage)
+                                        <img src="{{ asset('storage/' . $painting->primaryImage->image_path) }}"
+                                            alt="{{ $painting->primaryImage->alt_text ?: $painting->title }}"
+                                            loading="lazy" decoding="async">
+                                    @else
+                                        <span class="canvas-home__fallback">Image unavailable</span>
+                                    @endif
+                                </div>
+
+                                <div class="canvas-home__card-info">
+                                    <p class="canvas-home__category">{{ $painting->category->name ?? 'Artwork' }}</p>
+                                    <h3 id="canvas-latest-{{ $loop->index }}" class="canvas-home__card-title">
+                                        {{ $painting->title }}
+                                    </h3>
+                                    <p class="canvas-home__price">
+                                        Rs. {{ number_format($painting->discount_price ?? $painting->price) }}
+                                    </p>
+                                </div>
+                            </a>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <p class="canvas-home__empty">New artwork will appear here soon.</p>
+            @endif
+        </section>
+
+        <section id="about" class="canvas-home__wrap canvas-home__story" aria-labelledby="canvas-story-title">
+            <div class="canvas-home__story-media">
+                <img src="{{ asset('images/logo.png') }}" alt="" loading="lazy" decoding="async">
+            </div>
+            <div class="canvas-home__story-copy">
+                <h2 id="canvas-story-title" class="canvas-home__heading">Our story</h2>
+                <p>
+                    Canvas Chronicles brings together paintings and calligraphy shaped by faith,
+                    creativity, and feeling. We make pieces for the spaces you live in and the
+                    things you want to keep close.
+                </p>
+                <a href="{{ route('paintings.index') }}" class="canvas-home__link">
+                    Discover the collection <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+
+        <section id="faq" class="canvas-home__section canvas-home__wrap canvas-home__faq"
+            aria-labelledby="canvas-faq-title">
+            <div class="canvas-home__faq-grid">
+                <h2 id="canvas-faq-title" class="canvas-home__heading">Questions &amp; answers</h2>
+
+                @if ($faqs->isNotEmpty())
+                    <div>
+                        @foreach ($faqs as $faq)
+                            <details class="canvas-home__faq-item">
+                                <summary>
+                                    <span>{{ $faq->question }}</span>
+                                    <span class="canvas-home__faq-icon" aria-hidden="true">+</span>
+                                </summary>
+                                <p class="canvas-home__faq-answer">{{ $faq->answer }}</p>
+                            </details>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="canvas-home__empty">
+                        <p>Have a question about artwork, ordering, or delivery?</p>
+                        <a href="{{ route('chat.index') }}" class="canvas-home__link">
+                            Chat with us <span aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <section class="canvas-home__wrap canvas-home__social" aria-labelledby="canvas-instagram-title">
+            <h2 id="canvas-instagram-title" class="canvas-home__heading">From the studio</h2>
+            <a href="https://www.instagram.com/canvas_chronicles_k41/" target="_blank" rel="noopener noreferrer"
+                class="canvas-home__link">
+                @@canvas_chronicles_k41 <span aria-hidden="true">↗</span>
+            </a>
+        </section>
     </div>
-</section>
-
-
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const track = document.getElementById('canvas-collections-track');
+            const controls = document.getElementById('canvas-collection-controls');
+
+            if (!track || !controls) return;
+
+            const previous = controls.querySelector('[data-direction="-1"]');
+            const next = controls.querySelector('[data-direction="1"]');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            const updateControls = () => {
+                const end = track.scrollWidth - track.clientWidth;
+                controls.hidden = end <= 4;
+                previous.disabled = track.scrollLeft <= 4;
+                next.disabled = track.scrollLeft >= end - 4;
+            };
+
+            controls.addEventListener('click', (event) => {
+                const button = event.target.closest('button[data-direction]');
+
+                if (!button) return;
+
+                const cards = track.children;
+                const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
+                const visibleCards = Math.max(1, Math.floor((track.clientWidth + 2) / step));
+
+                track.scrollBy({
+                    left: Number(button.dataset.direction) * visibleCards * step,
+                    behavior: reducedMotion.matches ? 'instant' : 'smooth',
+                });
+            });
+
+            track.addEventListener('scroll', updateControls, { passive: true });
+            window.addEventListener('resize', updateControls);
+            updateControls();
+        })();
+    </script>
+@endpush
+

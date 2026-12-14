@@ -53,7 +53,9 @@
                 </div>
 
                 <h1 class="heading text-2xl text-[#E4C58D]">
+                      <a href="{{route('home')}}" class="hover:text-white transition duration-300">
                     Canvas Chronicles
+                </a>
                 </h1>
 
                 <p class="text-xs text-white/60 mt-2 tracking-widest uppercase">
@@ -139,7 +141,9 @@
                 </div>
 
                 <h1 class="heading text-xl text-[#E4C58D]">
+                    <a href="{{route('home')}}" class="hover:text-white transition duration-300">
                     Canvas Chronicles
+                </a>
                 </h1>
 
                 <p class="text-xs text-white/60 mt-2 tracking-widest uppercase">
